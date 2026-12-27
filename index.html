@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Library — Educational Products</title>
+<meta name="description" content="A living library of educational products." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c14d2a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z'/%3E%3Cpath d='M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5'/%3E%3C/svg%3E" />
+
+<!-- Runs before paint: applies saved theme + publishes the ordering rules app.js reads. -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+
+    /* 'oldest-first'          -> earliest item is the first tab AND the first page shown.
+       openFirstOnLoad: true   -> land on the first (oldest) document on load.
+       rememberLast: false     -> never restore a previously viewed tab.             */
+    window.LIBRARY_CONFIG = {
+      sort: 'oldest-first',
+      openFirstOnLoad: true,
+      rememberLast: false
+    };
+  })();
+</script>
+
+<!-- Visual overrides: horizontal tabs + hide path/read-time meta text.
+     Loaded AFTER style.css so these rules win the cascade. -->
+<style>
+  /* ---------- 1. Tabs across the top, website-style nav ---------- */
+
+  .workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 1.25rem;
+  }
+
+  .sidebar {
+    width: 100% !important;
+    max-width: none !important;
+    position: static !important;
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    padding: 0 0 .5rem;
+    margin: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  /* Every tab element app.js might generate: button, link, [role="tab"], .tab */
+  .tabs > *,
+  .tabs .tab,
+  .tabs [role="tab"],
+  .tabs button,
+  .tabs a {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* If app.js renders a <ul>/<li> list instead of flat buttons */
+  .tabs ul {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: .35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tabs li {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  html[data-theme="dark"] .tabs {
+    border-bottom-color: rgba(255, 255, 255, .16);
+  }
+
+  /* Content now sits under the tab bar, not beside it */
+  .content {
+    width: 100%;
+  }
+
+  /* ---------- 2. Hide the file path + reading-time meta text ---------- */
+
+  #docKicker,
+  #docMeta {
+    display: none !important;
+  }
+
+  /* Tighten the header once kicker/meta are gone */
+  .content-head {
+    display: block;
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+        <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/>
+      </svg>
+    </span>
+    <span class="brand-name" id="brandName">EduVault</span>
+  </a>
+  <div class="header-actions">
+    <button class="icon-btn" id="refreshBtn" type="button" title="Reload content" aria-label="Reload content">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="workspace">
+    <!-- Horizontal tab bar, rendered by app.js in oldest-first order -->
+    <aside class="sidebar">
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Content tabs" data-sort="oldest-first"></nav>
+    </aside>
+
+    <!-- aria-busy is cleared by app.js once the first document is painted -->
+    <article class="content" id="content" role="tabpanel" aria-live="polite" aria-busy="true">
+      <header class="content-head">
+        <!-- Kept in the DOM so app.js never hits a null reference,
+             but hidden via CSS above so the path/read-time never shows. -->
+        <p class="doc-kicker" id="docKicker" hidden></p>
+        <h2 class="doc-title" id="docTitle">Loading…</h2>
+        <p class="doc-meta" id="docMeta" hidden></p>
+      </header>
+      <div class="content-body" id="docBody">
+        <div class="spinner" aria-hidden="true"></div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<noscript>
+  <p style="padding:1rem;font-family:Inter,sans-serif">
+    This library needs JavaScript enabled to order and display its documents.
+  </p>
+</noscript>
+
+<script src="config.js"></script>
+<script src="readers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

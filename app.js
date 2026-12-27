@@ -42,7 +42,7 @@
 
   /* ── Fetch file list from GitHub ───────────────── */
   async function loadFiles() {
-    if (!cfg.owner || cfg.owner === 'your-github-username' || cfg.owner === 'chinmayaM09') {
+    if (!cfg.owner || cfg.owner === 'your-github-username') {
       throw new Error('SETUP');
     }
     const res = await fetch(`${API_BASE}/${cfg.owner}/${cfg.repo}/contents/${cfg.contentPath || 'content'}`, {
